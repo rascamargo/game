@@ -367,9 +367,13 @@ function render() {
     question: state.answered === 0 ? falas.inicio : (stage.fala ?? 'Leia a pergunta e escolha uma alternativa.'),
   })[phase];
   const context = [match.active, state.stage, state.question, phase, state.rolls].join('/');
-  if (guideContext !== context) closeGuideReply();
+  if (guideContext !== context) {
+    closeGuideReply();
+    if (speechAvailable) window.speechSynthesis.cancel();
+  }
   guideContext = context;
   byId('guide-hint').hidden = phase !== 'question';
+  byId('read-question').hidden = phase !== 'question' || !speechAvailable;
   renderCar();
   renderMedia(stage);
 }
@@ -747,3 +751,64 @@ for (const id of ['garage-open', 'garage-hero']) {
   });
 }
 byId('garage-close').addEventListener('click', () => byId('garage').close());
+
+const installDialog = byId('install-dialog');
+const nativeInstall = byId('install-native');
+let installPrompt;
+let installed = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+
+function updateInstall() {
+  nativeInstall.hidden = installed || !installPrompt;
+  byId('install-instructions').hidden = installed;
+  byId('install-state').textContent = installed ? 'O jogo já está na tela inicial.'
+    : 'Adicione o jogo à tela inicial para abrir com um toque.';
+}
+
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  installPrompt = event;
+  updateInstall();
+});
+
+window.addEventListener('appinstalled', () => {
+  installed = true;
+  installPrompt = undefined;
+  updateInstall();
+});
+
+function showInstall() {
+  updateInstall();
+  if (!installDialog.open && !byId('lobby').open) installDialog.showModal();
+}
+
+byId('install-open').addEventListener('click', showInstall);
+byId('install-close').addEventListener('click', () => installDialog.close());
+nativeInstall.addEventListener('click', async () => {
+  if (!installPrompt) return;
+  const event = installPrompt;
+  installPrompt = undefined;
+  updateInstall();
+  try {
+    await event.prompt();
+    const { outcome } = await event.userChoice;
+    if (outcome === 'accepted') byId('install-state').textContent = 'Você aceitou a instalação.';
+  } catch {
+    byId('install-state').textContent = 'Use as opções do navegador para adicionar o jogo.';
+  }
+});
+
+if (new URLSearchParams(location.search).get('instalar') === '1' &&
+    !new URLSearchParams(location.search).has('sala')) showInstall();
+
+const speechAvailable = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+byId('read-question').addEventListener('click', () => {
+  if (!speechAvailable || state.phase !== 'question') return;
+  const question = state.questions[state.stage][state.question];
+  const words = [question.texto, ...question.opcoes.map((option, index) =>
+    'Opção ' + 'ABC'[index] + '. ' + option)];
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(words.join(' '));
+  utterance.lang = 'pt-BR';
+  utterance.rate = 0.88;
+  window.speechSynthesis.speak(utterance);
+});
