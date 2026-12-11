@@ -30,8 +30,36 @@ const stops = cells.map(([row, column], index) => {
   byId('trail').append(stop);
   return stop;
 });
+const colors = ['#ffce53', '#77dcc9', '#ff967e', '#c0a8fd'];
+const episodeDescriptions = [
+  'Conheça os povos indígenas e o território das primeiras missões.',
+  'Explore as estâncias e as mudanças de domínio do território.',
+  'Veja como Vila Rica se organizou no fim do século XIX.',
+  'Acompanhe a mudança de nome e a formação da cidade.',
+  'Visite as paisagens, a arte e os espaços de memória de hoje.',
+];
 let state;
+let match;
 let customCar;
+let angle = -9;
+let camera3D = true;
+let localNames = [];
+
+const episodeCards = stages.map((stage, index) => {
+  const card = document.createElement('details');
+  card.className = 'episode';
+  const summary = document.createElement('summary');
+  const period = document.createElement('span');
+  const title = document.createElement('strong');
+  const description = document.createElement('p');
+  period.textContent = stage.periodo + ' · ' + stage.data;
+  title.textContent = stage.titulo;
+  description.textContent = episodeDescriptions[index] ?? stage.periodo;
+  summary.append(period, title);
+  card.append(summary, description);
+  return card;
+});
+byId('episodes').append(...episodeCards);
 
 // Sorteia sem alterar o banco. Cada alternativa leva consigo sua condição de acerto.
 function shuffle(items) {
@@ -54,18 +82,122 @@ function drawQuestions() {
   }));
 }
 
-function begin() {
+function newPlayer(name, index) {
   const questions = drawQuestions();
-  state = {
-    stage: 0, question: 0, position: 0, die: 0, roadMessage: 'O Peugeot está na partida.',
-    integrity: 100, correct: 0, answered: 0, correctAtStageStart: 0, answeredAtStageStart: 0,
-    phase: 'roll', choice: null, questions,
-    totalQuestions: questions.reduce((sum, group) => sum + group.length, 0),
+  return {
+    name, color: colors[index], stage: 0, question: 0, position: 0, die: 0,
+    roadMessage: 'O Peugeot está na partida.', integrity: 100, correct: 0, answered: 0,
+    correctAtStageStart: 0, answeredAtStageStart: 0, phase: 'roll', choice: null,
+    questions, totalQuestions: questions.reduce((sum, group) => sum + group.length, 0),
+    breakdowns: 0,
   };
-  byId('game').hidden = false;
-  byId('start').hidden = true;
+}
+
+function begin(names, mode) {
+  setMatch({ mode, active: 0, players: names.map(newPlayer) });
+  focusTurn();
+}
+
+function showGame(visible) {
+  byId('home').hidden = visible;
+  byId('game').hidden = !visible;
+  byId('resume').hidden = visible || !match;
+  byId('episodes-link').hidden = visible;
+  window.scrollTo(0, 0);
+}
+
+function setMatch(nextMatch) {
+  const next = !match || match.mode !== nextMatch.mode;
+  match = nextMatch;
+  state = match.players[match.active];
+  if (next) showGame(true);
   render();
-  byId('roll').focus();
+}
+
+function canPlay() {
+  return match.mode !== 'online' || online.playerIndex() === match.active;
+}
+
+function focusTurn() {
+  if (!canPlay() || allFinished()) return byId('turn-title').focus();
+  const target = {
+    roll: 'roll', pass: 'pass', question: 'prompt', feedback: 'next', broken: 'retry',
+  }[state.phase];
+  byId(target).focus();
+}
+
+function allFinished() {
+  return match.players.every(player => ['finished','left'].includes(player.phase));
+}
+
+function passTurn() {
+  for (let step = 1; step <= match.players.length; step++) {
+    const index = (match.active + step) % match.players.length;
+    const next = match.players[index];
+    if (next.phase !== 'finished' && next.phase !== 'left') {
+      match.active = index;
+      state = next;
+      return;
+    }
+  }
+}
+
+function renderPlayers() {
+  const multiplayer = match.mode !== 'solo';
+  const finished = allFinished();
+  byId('match-mode').textContent = ({ solo: 'Viagem solo', local: 'Multiplayer local', online: 'Multiplayer online' })[match.mode];
+  byId('turn-title').textContent = finished && multiplayer ? 'Fim da partida' : (multiplayer ? state.name : 'Rota do Tempo');
+  byId('turn-status').textContent = !multiplayer || finished ? '' : (canPlay() ? 'Sua vez de jogar' : 'Aguarde a vez deste jogador.');
+  byId('players').hidden = !multiplayer;
+  byId('players').replaceChildren(...match.players.map((player, index) => {
+    const entry = document.createElement('li');
+    const name = document.createElement('strong');
+    const details = document.createElement('span');
+    entry.style.setProperty('--player-color', player.color);
+    if (!finished && match.active === index) entry.setAttribute('aria-current', 'true');
+    name.textContent = player.name;
+    details.textContent = player.phase === 'left' ? 'Saiu da sala' : `${player.correct} acertos · ${player.integrity}%`;
+    entry.append(name, details);
+    return entry;
+  }));
+
+  const tokens = byId('tokens');
+  if (tokens.children.length !== match.players.length) {
+    tokens.replaceChildren(...match.players.map(() => {
+      const token = document.createElement('span');
+      token.className = 'token';
+      const piece = document.createElement('span');
+      piece.className = 'car-piece';
+      token.append(piece);
+      return token;
+    }));
+  }
+  for (const [index, player] of match.players.entries()) {
+    const token = tokens.children[index];
+    const [row, column] = cells[player.position];
+    token.hidden = player.phase === 'left';
+    token.classList.toggle('active', match.active === index);
+    token.style.setProperty('--player-color', player.color);
+    token.style.setProperty('--row', row);
+    token.style.setProperty('--column', column);
+    token.style.setProperty('--dx', match.players.length === 1 ? '0%' : (index % 2 ? '3.5%' : '-3.5%'));
+    token.style.setProperty('--dy', index > 1 ? '-4.5%' : '0%');
+  }
+
+  byId('results').hidden = !finished || !multiplayer;
+  byId('question').hidden = finished && multiplayer;
+  byId('restart').hidden = match.mode === 'online';
+  byId('leave-online').hidden = match.mode !== 'online';
+  if (finished && multiplayer) {
+    const ranking = match.players.filter(player => player.phase === 'finished')
+      .sort((a, b) => b.correct - a.correct || b.integrity - a.integrity || a.breakdowns - b.breakdowns);
+    const entries = ranking.map(player => {
+      const entry = document.createElement('li');
+      entry.textContent = `${player.name} · ${player.correct} acertos · ${player.integrity}% · ${player.breakdowns} panes`;
+      return entry;
+    });
+    byId('ranking').replaceChildren(...entries);
+  }
 }
 
 function picture(element, media) {
@@ -76,8 +208,6 @@ function picture(element, media) {
 function renderCar() {
   const car = byId('car');
   picture(car, customCar ? { src: customCar, alt: 'Imagem escolhida para o carro do jogador' } : roteiro.carro);
-  byId('token-car').src = car.src;
-  byId('token').classList.toggle('custom-car', Boolean(customCar));
   byId('vehicle-picture').classList.toggle('custom-car', Boolean(customCar));
   byId('restore').hidden = !customCar;
   const value = state.integrity;
@@ -112,7 +242,7 @@ function render() {
   const question = state.questions[state.stage][state.question];
   const { phase } = state;
   const finished = phase === 'finished';
-  const onRoad = phase === 'roll';
+  const onRoad = phase === 'roll' || phase === 'pass';
   const reviewing = phase === 'feedback' || phase === 'broken';
 
   for (const [index, stop] of stops.entries()) {
@@ -120,11 +250,12 @@ function render() {
     if (index === state.position) stop.setAttribute('aria-current', 'step');
     else stop.removeAttribute('aria-current');
   }
-  const [row, column] = cells[state.position];
-  byId('token').style.setProperty('--row', row);
-  byId('token').style.setProperty('--column', column);
+  renderPlayers();
   byId('die').textContent = state.die ? dice[state.die - 1] : '⚄';
-  byId('roll').disabled = !onRoad;
+  byId('roll').hidden = phase === 'pass' || allFinished();
+  byId('roll').disabled = phase !== 'roll' || !canPlay();
+  byId('pass').hidden = phase !== 'pass';
+  byId('pass').disabled = !canPlay();
   byId('road-status').textContent = state.roadMessage;
 
   byId('stage').textContent = finished ? 'Linha de chegada' : `${stage.periodo} · ${stage.data}`;
@@ -135,7 +266,7 @@ function render() {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = option;
-    button.disabled = reviewing;
+    button.disabled = reviewing || !canPlay();
     if (reviewing && index === question.correta) {
       button.classList.add('correct');
       button.textContent += ' · Resposta correta';
@@ -143,7 +274,7 @@ function render() {
       button.classList.add('incorrect');
       button.textContent += ' · Sua resposta';
     }
-    button.addEventListener('click', () => answer(index));
+    button.addEventListener('click', () => action('answer', index));
     return button;
   })));
 
@@ -154,13 +285,16 @@ function render() {
   byId('sources').replaceChildren(...(reviewing ? question.fontes.map(([name, url]) => {
     const li = document.createElement('li');
     const link = document.createElement('a');
-    link.href = url;
+    const source = new URL(url, location.href);
+    if (source.protocol === 'https:' || source.protocol === 'http:') link.href = source.href;
     link.textContent = name;
     li.append(link);
     return li;
   }) : []));
   byId('next').hidden = phase !== 'feedback';
   byId('retry').hidden = phase !== 'broken';
+  byId('next').disabled = !canPlay();
+  byId('retry').disabled = !canPlay();
 
   const guide = guias[stage.guia];
   picture(byId('guide-image'), guide.retrato.src ? guide.retrato : roteiro.turma);
@@ -168,6 +302,8 @@ function render() {
   byId('guide-name').textContent = guide.nome;
   byId('guide-message').textContent = ({
     roll: state.position === 0 ? falas.inicio : 'Vamos de novo? Role o dado e siga pela estrada.',
+    pass: 'Agora é a vez do próximo motorista.',
+    left: 'Este jogador saiu da sala.',
     finished: falas.chegada,
     broken: falas.quebra,
     feedback: state.choice === question.correta ? falas.acerto : falas.erro,
@@ -178,19 +314,20 @@ function render() {
 }
 
 function answer(choice) {
-  if (state.phase !== 'question') return;
-  const correct = choice === state.questions[state.stage][state.question].correta;
+  const question = state.questions[state.stage][state.question];
+  if (state.phase !== 'question' || !Number.isInteger(choice) || choice < 0 || choice >= question.opcoes.length) return false;
+  const correct = choice === question.correta;
   state.choice = choice;
   state.answered += 1;
   state.correct += Number(correct);
   if (!correct) state.integrity = Math.max(0, state.integrity - penalty);
   state.phase = state.integrity > 0 ? 'feedback' : 'broken';
-  render();
-  (state.phase === 'broken' ? byId('retry') : byId('next')).focus();
+  if (state.phase === 'broken') state.breakdowns += 1;
+  return true;
 }
 
-byId('roll').addEventListener('click', () => {
-  if (state.phase !== 'roll') return;
+function rollDie() {
+  if (state.phase !== 'roll') return false;
   const checkpoint = checkpoints[state.stage];
   state.die = Math.floor(Math.random() * dice.length) + 1;
   state.position = Math.min(checkpoint, state.position + state.die);
@@ -201,18 +338,19 @@ byId('roll').addEventListener('click', () => {
   if (arrived) {
     state.phase = 'question';
     state.roadMessage += ' Responda para seguir.';
-  } else if (stop === 'Oficina') {
-    const repaired = Math.min(10, 100 - state.integrity);
-    state.integrity += repaired;
-    state.roadMessage += repaired ? ` Reparo de +${repaired} pontos.` : ' O carro já está inteiro.';
+  } else {
+    if (stop === 'Oficina') {
+      const repaired = Math.min(10, 100 - state.integrity);
+      state.integrity += repaired;
+      state.roadMessage += repaired ? ` Reparo de +${repaired} pontos.` : ' O carro já está inteiro.';
+    }
+    if (match.mode !== 'solo') state.phase = 'pass';
   }
+  return true;
+}
 
-  render();
-  if (arrived) byId('prompt').focus();
-});
-
-byId('next').addEventListener('click', () => {
-  if (state.phase !== 'feedback') return;
+function nextQuestion() {
+  if (state.phase !== 'feedback') return false;
   const questions = state.questions[state.stage];
   state.phase = 'question';
   state.choice = null;
@@ -223,30 +361,124 @@ byId('next').addEventListener('click', () => {
     state.question = 0;
     state.correctAtStageStart = state.correct;
     state.answeredAtStageStart = state.answered;
-    state.phase = 'roll';
-    state.roadMessage = 'Parada concluída. Role o dado para seguir.';
+    state.phase = match.mode === 'solo' ? 'roll' : 'pass';
+    state.roadMessage = 'Parada concluída.';
   } else {
     state.phase = 'finished';
     state.roadMessage = 'Você chegou ao fim da rota!';
+    if (!allFinished()) passTurn();
   }
-  render();
-  byId(state.phase === 'roll' ? 'roll' : 'prompt').focus();
-});
+  return true;
+}
 
-byId('retry').addEventListener('click', () => {
-  if (state.phase !== 'broken') return;
+function retryStage() {
+  if (state.phase !== 'broken') return false;
   state.question = 0;
   state.integrity = 100;
   state.correct = state.correctAtStageStart;
   state.answered = state.answeredAtStageStart;
   state.phase = 'question';
   state.choice = null;
+  return true;
+}
+
+function pass() {
+  if (state.phase !== 'pass') return false;
+  state.phase = 'roll';
+  passTurn();
+  return true;
+}
+
+function applyAction(type, value, actor) {
+  if (!match || actor !== match.active || allFinished()) return;
+  const actions = new Map([
+    ['roll', rollDie], ['pass', pass], ['next', nextQuestion],
+    ['retry', retryStage], ['answer', answer],
+  ]);
+  if (!actions.get(type)?.(value)) return;
   render();
-  byId('prompt').focus();
+  if (match.mode === 'online') online.publish(match);
+  focusTurn();
+}
+
+function action(type, value) {
+  if (!canPlay()) return;
+  if (match.mode === 'online') online.act(type, value, match);
+  else applyAction(type, value, match.active);
+}
+
+for (const id of ['roll', 'pass', 'next', 'retry']) {
+  byId(id).addEventListener('click', () => action(id));
+}
+
+function playerFields() {
+  const form = byId('player-fields');
+  Array.from(form.querySelectorAll('input')).forEach((input, index) => { localNames[index] = input.value; });
+  const count = Number(byId('player-count').value);
+  form.replaceChildren(...Array.from({ length: count }, (_, index) => {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    label.textContent = 'Jogador ' + (index + 1);
+    input.maxLength = 24;
+    input.placeholder = label.textContent;
+    input.value = localNames[index] ?? '';
+    label.append(input);
+    return label;
+  }));
+}
+
+byId('start').addEventListener('click', () => {
+  online.leave();
+  begin(['Motorista'], 'solo');
+  showGame(true);
+  focusTurn();
+});
+byId('restart').addEventListener('click', () => begin(match.players.map(player => player.name), match.mode));
+byId('multiplayer').addEventListener('click', () => {
+  playerFields();
+  byId('lobby').showModal();
+});
+byId('player-count').addEventListener('change', playerFields);
+byId('close-lobby').addEventListener('click', () => byId('lobby').close());
+byId('player-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const names = Array.from(byId('player-fields').querySelectorAll('input'), (input, index) =>
+    input.value.trim() || 'Jogador ' + (index + 1));
+  byId('lobby').close();
+  online.leave();
+  begin(names, 'local');
+  showGame(true);
+  focusTurn();
 });
 
-byId('start').addEventListener('click', begin);
-byId('restart').addEventListener('click', begin);
+for (const id of ['home-link', 'episodes-link']) {
+  byId(id).addEventListener('click', () => showGame(false));
+}
+byId('resume').addEventListener('click', () => {
+  showGame(true);
+  focusTurn();
+});
+
+function renderCamera() {
+  byId('scene').classList.toggle('flat', !camera3D);
+  byId('scene').style.setProperty('--angle', angle + 'deg');
+  byId('view-toggle').textContent = camera3D ? 'Vista 3D' : 'Vista 2D';
+  byId('view-toggle').setAttribute('aria-pressed', String(camera3D));
+  byId('rotate-left').disabled = !camera3D || angle === -36;
+  byId('rotate-right').disabled = !camera3D || angle === 36;
+}
+
+byId('view-toggle').addEventListener('click', () => {
+  camera3D = !camera3D;
+  renderCamera();
+});
+for (const [id, adjustment] of [['rotate-left', -12], ['rotate-right', 12]]) {
+  byId(id).addEventListener('click', () => {
+    angle = Math.min(36, Math.max(-36, angle + adjustment));
+    renderCamera();
+  });
+}
+renderCamera();
 
 function clearCarUpload() {
   if (customCar) URL.revokeObjectURL(customCar);
