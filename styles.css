@@ -426,3 +426,89 @@ footer { margin-top: 1rem; }
   .board { transform: rotateX(11deg) rotateZ(var(--angle, 0deg)) scale(.92); }
   .scene.flat .board { transform: none; }
 }
+
+/* Paleta e controles da edição infantil. */
+:root {
+  color-scheme: light;
+  --paper: #fff5db;
+  --card: #fffdf4;
+  --ink: #183a2a;
+  --muted: #405d4e;
+  --line: #9ab29f;
+  --green: #176545;
+  --gold: #ffce53;
+}
+body { background: radial-gradient(ellipse at 85% 0, #d9f2d6, transparent 36rem), var(--paper); }
+.topbar { background: #176545; border-color: #0d3a2a; color: #fffdf4; }
+.topbar .wordmark { color: #ffdb60; }
+.wordmark span { color: #fffdf4; }
+.topbar button { color: #173a2b; }
+.topbar button:focus-visible, .topbar a:focus-visible { outline-color: #ffda65; }
+button { min-height: 3rem; border-radius: .75rem; }
+button.primary { border-color: #805616; box-shadow: 0 2px #b78125; color: #2d341f; }
+button.primary:active { box-shadow: none; }
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.03fr) minmax(0, .97fr);
+  align-items: center;
+  min-height: 0;
+  background: #e0f3d6;
+  color: var(--ink);
+  border: 2px solid #5e9a6c;
+  box-shadow: 0 5px #bad9ae;
+}
+.hero::before { content: none; }
+.hero picture { position: static; z-index: auto; order: 2; }
+.hero img { width: 100%; height: auto; border: 3px solid #488058; border-radius: .9rem; object-fit: contain; }
+.hero-copy { padding: .3rem 0; }
+.hero h1 { color: #12613e; font-size: clamp(2.9rem, 7.6vw, 6.7rem); line-height: .94; }
+.hero .eyebrow { color: #3b613a; }
+.hero p { font-weight: 650; }
+.hero-actions button { border-width: 2px; }
+.episodes { grid-auto-columns: minmax(10.75rem, 1fr); }
+.episode { background: #e6f4d8; border: 2px solid #7ca37e; color: var(--ink); }
+.episode:nth-child(2) { background: #daf1fb; }
+.episode:nth-child(3) { background: #ffead1; }
+.episode:nth-child(4) { background: #ede1ff; }
+.episode:nth-child(5) { background: #fff0aa; }
+.episode summary { min-height: 6rem; }
+.episode summary span { color: #35584e; font-weight: 750; }
+.match-header h1 { color: #176545; }
+.players [aria-current] { background: #dff2d6; }
+.road-status { background: #fff0c4; color: #213c2c; }
+.guide { background: #e1f1db; }
+.guide-actions button { font-size: .95rem; }
+.guide .guide-reply { color: #193c2b; }
+.feedback, .media figure { background: #e8f0df; }
+.answers button { min-height: 3.35rem; font-size: clamp(1rem, 2.2vw, 1.16rem); line-height: 1.4; }
+.answers button.correct { background: #d5efcb; color: #14401f; }
+.answers button.incorrect { background: #ffe5df; color: #662d27; }
+#read-question { margin-bottom: .25rem; }
+.garage { background: #e3f1db; color: var(--ink); }
+.garage-header .eyebrow { color: #3b613a; }
+.garage-controls [aria-pressed="true"], .lobby-modes [aria-pressed="true"] {
+  background: #d9edce;
+  border-color: #337753;
+  color: #16432c;
+}
+.install-dialog h2 { font-size: clamp(1.5rem, 6vw, 2.1rem); }
+.install-instructions { display: grid; gap: .6rem; margin-block: .8rem; }
+.install-instructions section { padding: .68rem; background: #e3f1db; border-radius: .5rem; }
+.install-instructions h3 { margin: 0 0 .16rem; }
+.install-instructions p { line-height: 1.45; }
+#install-native:not([hidden]) { margin-top: .65rem; }
+@media (max-width: 39rem) {
+  .topbar { gap: .36rem .55rem; padding: .4rem .65rem; }
+  .topbar a, .topbar button { font-size: .83rem; }
+  .topbar button { min-height: 2.75rem; }
+  .hero { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .hero h1 { margin-block: .25rem .5rem; }
+  .hero h1 br { display: none; }
+  .hero h1 br::after { content: ' '; }
+  .hero picture { max-width: none; }
+  .hero img { aspect-ratio: 1.65; object-fit: cover; object-position: center 46%; }
+  .hero-actions button { flex: 1 1 8rem; }
+  .camera button, .road-actions button { min-height: 3rem; }
+  .road-actions button { width: 100%; }
+  .guide { padding: .65rem; }
+}

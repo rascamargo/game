@@ -3,21 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101411">
+  <meta name="theme-color" content="#176545">
   <meta name="description" content="Um jogo de história local com a Turma do Julinho. Percorra Júlio de Castilhos do século XVII ao XXI.">
   <title>Rota do Tempo · A Turma do Julinho em Júlio de Castilhos (RS)</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/game.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="../app/icons/apple-touch.png">
+  <meta name="apple-mobile-web-app-title" content="Rota do Tempo">
   <script src="./roteiro.js" defer></script>
   <script src="./game.js" defer></script>
   <script src="./online.js" defer></script>
 </head>
 <body>
   <nav class="topbar" aria-label="Navegação principal">
-    <a href="#inicio" class="wordmark" id="home-link">ROTA<span>DO TEMPO</span></a>
+    <a href="#inicio" class="wordmark" id="home-link">ROTA <span>DO TEMPO</span></a>
     <a href="#etapas" id="episodes-link">Etapas</a>
     <button id="garage-open" class="nav-garage" type="button">Garagem</button>
+    <button id="install-open" class="nav-garage" type="button">Instalar</button>
     <button id="resume" type="button" hidden>Voltar à partida</button>
   </nav>
   <main class="shell">
@@ -26,11 +29,11 @@
         <picture><img src="./icons/turma.svg" alt="A Turma do Julinho e seu Peugeot na praça" width="780" height="780"></picture>
         <div class="hero-copy">
           <p class="eyebrow">A Turma do Julinho em Júlio de Castilhos</p>
-          <h1>Rota do<br>Tempo</h1>
-          <p>Role o dado e atravesse cinco séculos de história com o Peugeot da turma.</p>
+          <h1>Rota do <br>Tempo</h1>
+          <p>Role o dado. Viaje com o Julinho. Descubra histórias de Júlio de Castilhos!</p>
           <div class="hero-actions">
-            <button id="start" type="button" class="primary">Jogar solo</button>
-            <button id="multiplayer" type="button">Multiplayer</button>
+            <button id="start" type="button" class="primary">Jogar sozinho</button>
+            <button id="multiplayer" type="button">Jogar com amigos</button>
             <button id="garage-hero" type="button">Pintar o Peugeot</button>
           </div>
         </div>
@@ -38,11 +41,22 @@
       <section class="catalogue" id="etapas" aria-labelledby="episodes-title">
         <div class="section-heading">
           <h2 id="episodes-title">Etapas da viagem</h2>
-          <p>35 perguntas no banco · 10 por jogador</p>
+          <p>Cinco paradas. Duas perguntas em cada uma.</p>
         </div>
         <div class="episodes" id="episodes"></div>
       </section>
     </div>
+
+    <dialog class="lobby install-dialog" id="install-dialog" aria-labelledby="install-title">
+      <h2 id="install-title">Leve o jogo no celular</h2>
+      <p id="install-state" role="status"></p>
+      <button id="install-native" class="primary" type="button" hidden>Instalar agora</button>
+      <div class="install-instructions" id="install-instructions">
+        <section><h3>Android</h3><p>No Chrome, toque nos três pontos. Escolha <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.</p></section>
+        <section><h3>iPhone</h3><p>No Safari, toque em <strong>Compartilhar</strong> e em <strong>Adicionar à Tela de Início</strong>. Se aparecer <strong>Abrir como App da Web</strong>, ative essa opção. Toque em <strong>Adicionar</strong>.</p></section>
+      </div>
+      <button id="install-close" type="button">Voltar ao jogo</button>
+    </dialog>
 
     <dialog class="garage panel" id="garage" aria-labelledby="garage-title">
       <header class="garage-header">
@@ -107,7 +121,7 @@
         <button id="choose-local" type="button" aria-pressed="true">Neste aparelho</button>
         <button id="choose-online" type="button" aria-pressed="false">Online</button>
       </div>
-      <h2 id="lobby-title">Multiplayer</h2>
+        <h2 id="lobby-title">Jogar com amigos</h2>
       <form id="player-form">
         <label for="player-count">Jogadores neste aparelho</label>
         <select id="player-count"><option>2</option><option>3</option><option>4</option></select>
@@ -183,6 +197,7 @@
           </section>
           <p id="stage" class="eyebrow"></p>
           <h2 id="prompt" tabindex="-1"></h2>
+          <button id="read-question" type="button" hidden>Ouvir pergunta</button>
           <p id="roll-instructions">Role o dado para avançar. O Peugeot sempre para nas casas históricas. Cada erro custa 25 pontos de integridade.</p>
           <section class="guide" aria-labelledby="guide-name">
             <div class="guide-avatar" aria-hidden="true"><img id="guide-image" width="780" height="780" alt=""></div>

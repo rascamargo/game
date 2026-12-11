@@ -1,6 +1,6 @@
 const home = new URL(self.registration.scope);
 const cachePrefix = `game:${home.pathname}:`;
-const cacheName = `${cachePrefix}v7`;
+const cacheName = `${cachePrefix}v8`;
 const shell = new URL('index.html', home).href;
 const assets = new Set([
   'styles.css',
