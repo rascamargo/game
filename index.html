@@ -17,6 +17,7 @@
   <nav class="topbar" aria-label="Navegação principal">
     <a href="#inicio" class="wordmark" id="home-link">ROTA<span>DO TEMPO</span></a>
     <a href="#etapas" id="episodes-link">Etapas</a>
+    <button id="garage-open" class="nav-garage" type="button">Garagem</button>
     <button id="resume" type="button" hidden>Voltar à partida</button>
   </nav>
   <main class="shell">
@@ -30,6 +31,7 @@
           <div class="hero-actions">
             <button id="start" type="button" class="primary">Jogar solo</button>
             <button id="multiplayer" type="button">Multiplayer</button>
+            <button id="garage-hero" type="button">Pintar o Peugeot</button>
           </div>
         </div>
       </header>
@@ -41,6 +43,64 @@
         <div class="episodes" id="episodes"></div>
       </section>
     </div>
+
+    <dialog class="garage panel" id="garage" aria-labelledby="garage-title">
+      <header class="garage-header">
+        <div>
+          <p class="eyebrow">Turma do Julinho</p>
+          <h2 id="garage-title">Garagem da Rota</h2>
+        </div>
+        <button id="garage-close" type="button">Fechar garagem</button>
+      </header>
+      <div class="garage-grid">
+        <section class="paint-shop" aria-labelledby="paint-title">
+          <h3 id="paint-title">Pinte o Peugeot 207 Escapade</h3>
+          <svg id="paint-car" viewBox="0 0 580 280" aria-hidden="true">
+            <ellipse cx="300" cy="233" rx="248" ry="17" fill="#15261f" opacity=".45"/>
+            <g stroke="#1c3028" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M142 99l15-18h168l12 17M158 88l-3 8m147-8l5 8" fill="none" stroke-width="8"/>
+              <path class="paint-shell" data-car-part="body" d="M64 171l17-42 62-11 39-28h133l77 40 73 17 50 20 15 27-15 20h-56l-15-25-26-9-27 10-13 24H205l-14-25-25-9-28 10-16 24H77l-19-14z" fill="var(--car-body)"/>
+              <path d="M153 120l33-22h128l58 32-247-1z" fill="#8dc6d5"/>
+              <path d="M213 99l-10 29m83-29l12 31m-8 0l12 75m-105-74l-8 38m150-31h-20m-74-1h-19" fill="none"/>
+              <path data-car-part="hood" d="M375 132l62 6 76 28-58 5-77-21z" fill="var(--car-hood)"/>
+              <path d="M474 169l34-1 11 7-40 9-24-5z" fill="#fff8d0"/>
+              <path d="M66 178l28-14m371 43h47l17-14m-311 13h154" fill="none" stroke-width="9"/>
+              <path d="M227 160c34 9 78 11 126-6-20 14-54 26-93 27z" fill="#f3bd4d" stroke="none"/>
+              <path d="M88 153l23-6-15 16H79z" fill="#dd6f57"/>
+              <circle cx="161" cy="208" r="33" fill="#22322c"/>
+              <circle cx="420" cy="208" r="33" fill="#22322c"/>
+              <g fill="var(--car-wheels)" data-car-part="wheels">
+                <circle cx="161" cy="208" r="17"/>
+                <circle cx="420" cy="208" r="17"/>
+              </g>
+              <path d="M151 208h20m-10-10v20m249-10h20m-10-10v20" stroke-width="2"/>
+            </g>
+          </svg>
+          <div class="garage-controls" id="paint-parts" role="group" aria-label="Parte do carro para pintar">
+            <button type="button" data-part="body" aria-pressed="true">Lataria</button>
+            <button type="button" data-part="hood" aria-pressed="false">Capô</button>
+            <button type="button" data-part="wheels" aria-pressed="false">Rodas</button>
+          </div>
+          <div class="garage-controls palette" id="paint-palette" role="group" aria-label="Cores disponíveis"></div>
+          <div class="garage-controls">
+            <button type="button" id="paint-reset">Restaurar cores</button>
+          </div>
+          <p id="paint-status" role="status"></p>
+        </section>
+        <section class="garage-history" aria-labelledby="history-title">
+          <h3 id="history-title">Recortes de Júlio de Castilhos</h3>
+          <div class="garage-controls" id="history-tabs" role="group" aria-label="Escolher recorte"></div>
+          <article id="history-card" class="history-card" aria-live="polite">
+            <p class="eyebrow" id="history-period"></p>
+            <h4 id="history-heading"></h4>
+            <p id="history-excerpt"></p>
+            <button type="button" id="history-talk" aria-controls="history-reply" aria-expanded="false">Conversar com a Turma</button>
+            <p id="history-reply" hidden></p>
+            <a id="history-source" target="_blank" rel="noopener"></a>
+          </article>
+        </section>
+      </div>
+    </dialog>
 
     <dialog class="lobby" id="lobby" aria-labelledby="lobby-title">
       <div class="lobby-modes" role="group" aria-label="Modo multiplayer">
@@ -94,7 +154,7 @@
       <div class="dashboard">
         <section class="road" aria-label="Tabuleiro da Rota do Tempo">
           <div class="camera" role="group" aria-label="Câmera do tabuleiro">
-            <button id="view-toggle" type="button" aria-pressed="true">Vista 3D</button>
+            <button id="view-toggle" type="button" aria-pressed="false">Vista 3D</button>
             <button id="rotate-left" type="button" aria-label="Girar tabuleiro para a esquerda">↶</button>
             <button id="rotate-right" type="button" aria-label="Girar tabuleiro para a direita">↷</button>
           </div>
@@ -106,9 +166,11 @@
             </div>
             <div class="board-center">
               <span id="die" class="die" aria-hidden="true">⚄</span>
-              <button id="roll" type="button" class="primary">Rolar dado</button>
-              <button id="pass" type="button" class="primary" hidden>Passar a vez</button>
             </div>
+          </div>
+          <div class="road-actions">
+            <button id="roll" type="button" class="primary">Rolar dado</button>
+            <button id="pass" type="button" class="primary" hidden>Passar a vez</button>
           </div>
           <p id="road-status" class="road-status" role="status"></p>
           <p class="legend">As paradas históricas têm perguntas. O losango marca cartas de expedição. A oficina recupera até 10 pontos de integridade.</p>
@@ -122,6 +184,18 @@
           <p id="stage" class="eyebrow"></p>
           <h2 id="prompt" tabindex="-1"></h2>
           <p id="roll-instructions">Role o dado para avançar. O Peugeot sempre para nas casas históricas. Cada erro custa 25 pontos de integridade.</p>
+          <section class="guide" aria-labelledby="guide-name">
+            <div class="guide-avatar" aria-hidden="true"><img id="guide-image" width="780" height="780" alt=""></div>
+            <div>
+              <h3 id="guide-name">Julinho</h3>
+              <p id="guide-message"></p>
+              <div class="guide-actions">
+                <button id="guide-hint" type="button" aria-expanded="false" aria-controls="guide-reply">Pedir pista</button>
+                <button id="guide-help" type="button" aria-expanded="false" aria-controls="guide-reply">O que faço agora?</button>
+              </div>
+              <p id="guide-reply" class="guide-reply" role="status" hidden></p>
+            </div>
+          </section>
           <div id="answers" class="answers"></div>
           <div id="feedback" class="feedback" hidden>
             <p id="explanation"></p>
@@ -155,13 +229,6 @@
             </details>
           </section>
 
-          <section class="panel guide">
-            <div class="guide-avatar" aria-hidden="true"><img id="guide-image" width="780" height="780" alt=""></div>
-            <div>
-              <h2 id="guide-name">Julinho</h2>
-              <p id="guide-message" role="status"></p>
-            </div>
-          </section>
         </aside>
       </div>
 

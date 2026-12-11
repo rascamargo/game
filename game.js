@@ -61,8 +61,26 @@ const episodeDescriptions = [
 let state;
 let match;
 let customCar;
-let angle = -9;
-let camera3D = true;
+let angle = 0;
+let camera3D = !window.matchMedia('(max-width: 48rem), (prefers-reduced-motion: reduce)').matches;
+let guideContext;
+const garageParts = { body: 'Lataria', hood: 'Capô', wheels: 'Rodas' };
+const factoryPaint = { body: '#f6f0df', hood: '#f6f0df', wheels: '#aebfba' };
+const palette = [
+  ['Branco do Peugeot', '#f6f0df'], ['Azul rio', '#4b9ec5'], ['Verde campo', '#6d9e63'],
+  ['Amarelo da Turma', '#f3bd4d'], ['Vermelho telha', '#cf6955'], ['Cinza pedra', '#aebfba'],
+];
+const paintKey = 'rota-do-tempo:pintura';
+let paint = { ...factoryPaint };
+try {
+  const saved = JSON.parse(localStorage.getItem(paintKey));
+  for (const part of Object.keys(garageParts)) {
+    if (palette.some(([, color]) => color === saved?.[part])) paint[part] = saved[part];
+  }
+} catch {
+  // A garagem permanece disponível quando o armazenamento está bloqueado.
+}
+
 let localNames = [];
 
 const episodeCards = stages.map((stage, index) => {
@@ -198,6 +216,10 @@ function renderPlayers() {
     token.hidden = player.phase === 'left';
     token.classList.toggle('active', match.active === index);
     token.style.setProperty('--player-color', player.color);
+    const personal = index === (match.mode === 'online' ? online.playerIndex() : 0);
+    token.style.setProperty('--piece-body', personal ? paint.body : factoryPaint.body);
+    token.style.setProperty('--piece-hood', personal ? paint.hood : factoryPaint.hood);
+    token.style.setProperty('--piece-wheels', personal ? paint.wheels : factoryPaint.wheels);
     token.style.setProperty('--row', row);
     token.style.setProperty('--column', column);
     token.style.setProperty('--dx', match.players.length === 1 ? '0%' : (index % 2 ? '3.5%' : '-3.5%'));
@@ -336,7 +358,7 @@ function render() {
   byId('guide-image').classList.toggle('custom-portrait', Boolean(guide.retrato.src));
   byId('guide-name').textContent = guide.nome;
   byId('guide-message').textContent = ({
-    roll: state.position === 0 ? falas.inicio : 'Vamos de novo? Role o dado e siga pela estrada.',
+    roll: state.position === 0 ? (match.mode === 'solo' ? falas.inicio : state.name + ', você está ao volante. Vamos começar?') : 'Já conferiu o próximo destino? Role o dado para seguir.',
     pass: 'Agora é a vez do próximo motorista.',
     left: 'Este jogador saiu da sala.',
     finished: falas.chegada,
@@ -344,6 +366,10 @@ function render() {
     feedback: state.choice === question.correta ? falas.acerto : falas.erro,
     question: state.answered === 0 ? falas.inicio : (stage.fala ?? 'Leia a pergunta e escolha uma alternativa.'),
   })[phase];
+  const context = [match.active, state.stage, state.question, phase, state.rolls].join('/');
+  if (guideContext !== context) closeGuideReply();
+  guideContext = context;
+  byId('guide-hint').hidden = phase !== 'question';
   renderCar();
   renderMedia(stage);
 }
@@ -511,19 +537,19 @@ byId('resume').addEventListener('click', () => {
 function renderCamera() {
   byId('scene').classList.toggle('flat', !camera3D);
   byId('scene').style.setProperty('--angle', angle + 'deg');
-  byId('view-toggle').textContent = camera3D ? 'Vista 3D' : 'Vista 2D';
+  byId('view-toggle').textContent = 'Vista 3D';
   byId('view-toggle').setAttribute('aria-pressed', String(camera3D));
-  byId('rotate-left').disabled = !camera3D || angle === -36;
-  byId('rotate-right').disabled = !camera3D || angle === 36;
+  byId('rotate-left').disabled = !camera3D || angle === -14;
+  byId('rotate-right').disabled = !camera3D || angle === 14;
 }
 
 byId('view-toggle').addEventListener('click', () => {
   camera3D = !camera3D;
   renderCamera();
 });
-for (const [id, adjustment] of [['rotate-left', -12], ['rotate-right', 12]]) {
+for (const [id, adjustment] of [['rotate-left', -7], ['rotate-right', 7]]) {
   byId(id).addEventListener('click', () => {
-    angle = Math.min(36, Math.max(-36, angle + adjustment));
+    angle = Math.min(14, Math.max(-14, angle + adjustment));
     renderCamera();
   });
 }
@@ -576,3 +602,148 @@ if ('serviceWorker' in navigator) {
     console.warn('O cache para uso offline está indisponível.', error);
   });
 }
+
+// As falas ajudam a observar o período e a usar os controles da própria vez.
+const studyHints = [
+  'Procure nas alternativas as que fazem sentido para a região e para o século XVII. Quem já vivia aqui antes da chegada dos jesuítas?',
+  'Compare o que existia na região das Missões antes de 1801 com as mudanças que vieram depois.',
+  'Separe a reunião na Reserva, a emancipação da vila e a primeira eleição. São três momentos diferentes.',
+  'Preste atenção ao que a pergunta pede. A mudança do nome, a organização do território e a categoria de cidade tiveram atos diferentes.',
+  'Repare se a pergunta fala de obras de arte, atividades de trabalho ou um lugar para guardar a memória da comunidade.',
+];
+
+function closeGuideReply() {
+  byId('guide-reply').hidden = true;
+  byId('guide-hint').setAttribute('aria-expanded', 'false');
+  byId('guide-help').setAttribute('aria-expanded', 'false');
+}
+
+for (const id of ['guide-hint', 'guide-help']) {
+  byId(id).addEventListener('click', () => {
+    const control = byId(id);
+    const wasOpen = control.getAttribute('aria-expanded') === 'true';
+    closeGuideReply();
+    if (wasOpen) return;
+    const next = {
+      roll: 'Role o dado abaixo do tabuleiro. Seu Peugeot para quando chega a uma etapa histórica.',
+      pass: 'Use Passar a vez para entregar a direção ao próximo jogador.',
+      question: 'Leia as opções e escolha uma resposta. Se quiser, peça uma pista antes de decidir.',
+      feedback: 'Veja a explicação e a fonte. Quando terminar a leitura, siga viagem.',
+      broken: 'Recomece a etapa com o Peugeot revisado para tentar as perguntas de novo.',
+      finished: 'Visite a Garagem para conversar sobre uma das histórias da viagem.',
+      left: 'Aguarde a vez do próximo jogador.',
+    }[state.phase];
+    const reply = byId('guide-reply');
+    reply.textContent = id === 'guide-hint' ? studyHints[state.stage]
+      : (canPlay() ? next : 'Aguarde seu turno. Você pode acompanhar a pergunta ou visitar a Garagem.');
+    reply.hidden = false;
+    control.setAttribute('aria-expanded', 'true');
+  });
+}
+
+const garageStops = [
+  ['Natividade', 0, 1, 'Julinho pergunta: por que vale comparar um mapa antigo com um atual para localizar a redução?'],
+  ['Missões', 1, 0, 'A Turma quer saber: o domínio do território mudou. Quem já vivia na região antes dessa disputa?'],
+  ['Reserva', 2, 0, 'Julinho pergunta: o que a ata de uma reunião pode contar que uma fotografia do monumento não mostra?'],
+  ['Vila Rica', 3, 0, 'A Turma quer saber: por que a data da decisão do Conselho e a data do ato municipal aparecem lado a lado?'],
+  ['Esculturas', 4, 0, 'Julinho pergunta: que lembrança de Júlio de Castilhos você representaria em uma escultura?'],
+];
+let selectedPart = 'body';
+let selectedHistory = 0;
+
+function renderGaragePaint() {
+  const drawing = byId('paint-car');
+  for (const [part, color] of Object.entries(paint)) drawing.style.setProperty('--car-' + part, color);
+  for (const button of byId('paint-parts').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.part === selectedPart));
+  }
+  for (const button of byId('paint-palette').children) {
+    button.setAttribute('aria-pressed', String(button.dataset.color === paint[selectedPart]));
+  }
+}
+
+function updatePaint(message) {
+  try {
+    localStorage.setItem(paintKey, JSON.stringify(paint));
+  } catch {
+    // A pintura segue disponível durante a sessão.
+  }
+  renderGaragePaint();
+  byId('paint-status').textContent = message;
+  if (match) renderPlayers();
+}
+
+for (const [name, color] of palette) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.dataset.color = color;
+  button.style.setProperty('--swatch', color);
+  button.textContent = name;
+  button.addEventListener('click', () => {
+    paint[selectedPart] = color;
+    updatePaint(garageParts[selectedPart] + ' · ' + name);
+  });
+  byId('paint-palette').append(button);
+}
+
+function choosePart(part) {
+  selectedPart = part;
+  renderGaragePaint();
+  byId('paint-status').textContent = garageParts[part] + ' selecionado(a). Escolha uma cor.';
+}
+
+for (const button of byId('paint-parts').querySelectorAll('button')) {
+  button.addEventListener('click', () => choosePart(button.dataset.part));
+}
+
+byId('paint-car').addEventListener('click', event => {
+  const part = event.target.closest('[data-car-part]')?.dataset.carPart;
+  if (part) choosePart(part);
+});
+
+byId('paint-reset').addEventListener('click', () => {
+  paint = { ...factoryPaint };
+  updatePaint('Cores originais restauradas.');
+});
+
+function showHistory(index) {
+  selectedHistory = index;
+  const [title, stageIndex, questionIndex, dialogue] = garageStops[index];
+  const stage = stages[stageIndex];
+  const question = stage.questions[questionIndex];
+  byId('history-period').textContent = stage.periodo + ' · ' + stage.data;
+  byId('history-heading').textContent = title;
+  byId('history-excerpt').textContent = question.explicacao;
+  byId('history-reply').textContent = dialogue;
+  byId('history-reply').hidden = true;
+  byId('history-talk').setAttribute('aria-expanded', 'false');
+  const [sourceName, sourceUrl] = question.fontes[0];
+  byId('history-source').textContent = sourceName;
+  byId('history-source').href = sourceUrl;
+  for (const [position, button] of Array.from(byId('history-tabs').children).entries()) {
+    button.setAttribute('aria-pressed', String(position === index));
+  }
+}
+
+for (const [index, [name]] of garageStops.entries()) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = name;
+  button.addEventListener('click', () => showHistory(index));
+  byId('history-tabs').append(button);
+}
+
+byId('history-talk').addEventListener('click', () => {
+  const reply = byId('history-reply');
+  reply.hidden = !reply.hidden;
+  byId('history-talk').setAttribute('aria-expanded', String(!reply.hidden));
+});
+
+for (const id of ['garage-open', 'garage-hero']) {
+  byId(id).addEventListener('click', () => {
+    renderGaragePaint();
+    showHistory(!byId('game').hidden && state ? state.stage : selectedHistory);
+    byId('garage').showModal();
+  });
+}
+byId('garage-close').addEventListener('click', () => byId('garage').close());
