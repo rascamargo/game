@@ -10,18 +10,13 @@
   "theme_color": "#176545",
   "icons": [
     {
-      "src": "./icons/game.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
-    },
-    {
-      "src": "../app/icons/julinho-192.png",
+      "src": "../julinho/icons/rota-do-tempo-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "../app/icons/julinho-512.png",
+      "src": "../julinho/icons/rota-do-tempo-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
