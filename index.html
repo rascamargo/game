@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151614">
+  <meta name="description" content="Base de desenvolvimento de um jogo web para celular e computador.">
+  <title>Game · Teste de controles</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/game.svg">
+  <script src="./game.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Teste de controles</h1>
+      <p>Mova a peça pelo tabuleiro com os botões ou as setas do teclado.</p>
+    </header>
+
+    <div class="game">
+      <div class="board" aria-hidden="true">
+        <span class="piece"></span>
+      </div>
+
+      <div class="controls">
+        <div class="directions" role="group" aria-label="Mover a peça">
+          <button type="button" data-move="up" aria-label="Mover para cima">↑</button>
+          <button type="button" data-move="left" aria-label="Mover para a esquerda">←</button>
+          <button type="button" data-move="down" aria-label="Mover para baixo">↓</button>
+          <button type="button" data-move="right" aria-label="Mover para a direita">→</button>
+        </div>
+        <p class="position" role="status">Linha 3, coluna 3</p>
+        <button type="button" class="reset">Voltar ao centro</button>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
