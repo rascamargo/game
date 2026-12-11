@@ -3,37 +3,84 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#151614">
-  <meta name="description" content="Base de desenvolvimento de um jogo web para celular e computador.">
-  <title>Game · Teste de controles</title>
+  <meta name="theme-color" content="#18382c">
+  <meta name="description" content="Um jogo de história local com a Turma do Julinho. Percorra Júlio de Castilhos do século XVII ao XXI.">
+  <title>Rota do Tempo · A Turma do Julinho em Júlio de Castilhos (RS)</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/game.svg">
+  <script src="./roteiro.js" defer></script>
   <script src="./game.js" defer></script>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>Teste de controles</h1>
-      <p>Mova a peça pelo tabuleiro com os botões ou as setas do teclado.</p>
+  <main class="shell">
+    <header class="hero">
+      <picture><img src="./icons/turma.svg" alt="A Turma do Julinho e seu carro oficial na praça" width="780" height="780"></picture>
+      <div>
+        <p class="eyebrow">A Turma do Julinho em Júlio de Castilhos (RS)</p>
+        <h1>Rota do Tempo</h1>
+        <p>Viaje do século XVII ao XXI. A cada erro, o carro perde 25% de integridade. Quantas paradas você consegue atravessar?</p>
+        <button id="start" type="button" class="primary">Começar viagem</button>
+      </div>
     </header>
 
-    <div class="game">
-      <div class="board" aria-hidden="true">
-        <span class="piece"></span>
+    <noscript><p>Ative o JavaScript para jogar.</p></noscript>
+    <section id="game" hidden aria-label="Partida">
+      <ol id="trail" class="trail" aria-label="Paradas da viagem"></ol>
+
+      <div class="dashboard">
+        <article class="question panel" id="question">
+          <p id="stage" class="eyebrow"></p>
+          <h2 id="prompt" tabindex="-1"></h2>
+          <div id="answers" class="answers"></div>
+          <div id="feedback" class="feedback" hidden>
+            <p id="explanation"></p>
+            <ul id="sources"></ul>
+          </div>
+          <div class="actions">
+            <button id="next" class="primary" type="button" hidden>Seguir viagem</button>
+            <button id="retry" class="primary" type="button" hidden>Recomeçar etapa</button>
+          </div>
+        </article>
+
+        <aside class="sidebar" aria-label="Painel do carro e guia">
+          <section class="panel vehicle">
+            <div id="vehicle-picture" class="vehicle-picture">
+              <img id="car" width="780" height="780" alt="">
+              <span id="damage" class="damage" hidden aria-hidden="true">!</span>
+              <span class="smoke" aria-hidden="true"></span>
+            </div>
+            <div class="meter-row">
+              <label for="integrity">Integridade do carro</label>
+              <output id="percent">100%</output>
+            </div>
+            <meter id="integrity" min="0" max="100" low="26" high="74" optimum="100" value="100">100%</meter>
+            <p id="score" class="score"></p>
+            <details>
+              <summary>Trocar imagem do carro</summary>
+              <label for="car-upload">Escolha uma imagem neste aparelho</label>
+              <input id="car-upload" type="file" accept="image/*">
+              <button id="restore" type="button" hidden>Usar carro oficial</button>
+              <p id="upload-message" role="status"></p>
+            </details>
+          </section>
+
+          <section class="panel guide">
+            <div class="guide-avatar" aria-hidden="true"><img id="guide-image" width="780" height="780" alt=""></div>
+            <div>
+              <h2 id="guide-name">Julinho</h2>
+              <p id="guide-message" role="status"></p>
+            </div>
+          </section>
+        </aside>
       </div>
 
-      <div class="controls">
-        <div class="directions" role="group" aria-label="Mover a peça">
-          <button type="button" data-move="up" aria-label="Mover para cima">↑</button>
-          <button type="button" data-move="left" aria-label="Mover para a esquerda">←</button>
-          <button type="button" data-move="down" aria-label="Mover para baixo">↓</button>
-          <button type="button" data-move="right" aria-label="Mover para a direita">→</button>
-        </div>
-        <p class="position" role="status">Linha 3, coluna 3</p>
-        <button type="button" class="reset">Voltar ao centro</button>
-      </div>
-    </div>
+      <details class="panel archive">
+        <summary>Imagens da parada</summary>
+        <div id="media" class="media"></div>
+      </details>
+      <footer><button id="restart" type="button">Reiniciar do início</button></footer>
+    </section>
   </main>
 </body>
 </html>
