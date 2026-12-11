@@ -64,36 +64,95 @@ button {
 button:hover:not(:disabled) { border-color: var(--ink); }
 button.primary { color: #242c1d; background: var(--gold); border-color: transparent; }
 
-.trail {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: .5rem;
-  padding: 0;
-  margin: 1.25rem 0;
-}
-
-.trail li {
-  display: grid;
-  gap: .3rem;
-  padding: .7rem .75rem;
-  border: 1px solid var(--line);
-  border-top: .3rem solid var(--line);
-  border-radius: .65rem;
-  background: var(--card);
-  overflow-wrap: anywhere;
-}
-
-.trail span { color: var(--muted); font-size: .76rem; }
-.trail [aria-current] { border-top-color: var(--gold); background: #fff3c3; }
-.trail .visited { border-top-color: #668762; background: var(--green-light); }
-
 .dashboard {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(15rem, .62fr);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
 }
+
+.road { grid-row: span 2; min-width: 0; }
+.board {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1;
+  border-radius: 1rem;
+  border: 2px solid #18382c;
+  background: #18382c;
+  overflow: hidden;
+}
+
+.trail {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: repeat(5, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.trail li {
+  position: relative;
+  z-index: 1;
+  padding: clamp(.2rem, .8vw, .5rem);
+  border: 1px solid transparent;
+  background: #f9eed0;
+  color: #26372c;
+  overflow-wrap: anywhere;
+}
+
+.trail li > * { display: block; }
+.trail li span { font-size: clamp(.59rem, 1.15vw, .85rem); font-weight: 800; line-height: 1; }
+.trail li strong { margin-top: .15rem; font-size: clamp(.53rem, 1.35vw, .92rem); line-height: 1.12; }
+.trail li[data-stage="0"] { background: #f0bd5b; }
+.trail li[data-stage="1"] { background: #91c6b9; }
+.trail li[data-stage="2"] { background: #f1a088; }
+.trail li[data-stage="3"] { background: #bdb4e0; }
+.trail li[data-stage="4"] { background: #f5da71; }
+.trail .workshop { background: #d1e5b6; }
+.trail .visited::after { content: '✓'; position: absolute; right: .25rem; bottom: .12rem; font-size: .75rem; }
+.trail [aria-current] { outline: 2px dashed #18382c; outline-offset: -4px; }
+
+.board-center {
+  position: absolute;
+  inset: calc(20% + 1px);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(.18rem, 1vw, .6rem);
+  padding: .35rem .55rem;
+  text-align: center;
+  color: #fff9e8;
+  background: radial-gradient(ellipse at 65% 15%, #387456, transparent 68%), #204a37;
+}
+.die { color: var(--gold); font-size: clamp(2rem, 6vw, 4.35rem); line-height: 1; }
+.board-center button:disabled { color: #e4e2c9; background: #345d46; opacity: .85; cursor: default; }
+.board-center p { font-size: clamp(.7rem, 1.35vw, .92rem); line-height: 1.22; min-height: 2.4em; }
+.token {
+  position: absolute;
+  z-index: 2;
+  top: calc((var(--row, 1) - .23) * 20%);
+  left: calc((var(--column, 1) - .5) * 20%);
+  width: 12%;
+  height: 9%;
+  overflow: hidden;
+  border: 2px solid #18382c;
+  border-radius: .35rem;
+  background: #fff9e8;
+  box-shadow: 0 2px 1px #18382c66;
+  transform: translate(-50%, -50%);
+  transition: top .3s ease-out, left .3s ease-out;
+  pointer-events: none;
+}
+
+.token img {
+  width: 100%; height: 100%; object-fit: cover; object-position: 78% 82%;
+  transform: scale(1.57); transform-origin: 75% 72%;
+}
+.token.custom-car img { transform: none; object-fit: contain; }
+.legend { margin-top: .55rem; color: var(--muted); font-size: .82rem; line-height: 1.4; }
 
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: 1rem; padding: clamp(.9rem, 2.5vw, 1.5rem); }
 .question h2 { font-size: clamp(1.5rem, 3.8vw, 2.65rem); line-height: 1.12; margin-block: .7rem 1.2rem; scroll-margin: 1rem; }
@@ -137,11 +196,18 @@ footer { margin-top: 1rem; }
 @media (max-width: 48rem) {
   .dashboard { grid-template-columns: 1fr; }
   .sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-  .trail { display: flex; flex-wrap: wrap; }
-  .trail li { flex: 1 1 8rem; }
+  .road { grid-row: auto; }
+  .board { width: min(100%, 34rem); margin-inline: auto; }
+  .legend { width: min(100%, 34rem); margin-inline: auto; }
 }
 
 @media (max-width: 36rem) {
   .hero, .sidebar, .media { grid-template-columns: 1fr; }
   .hero picture { order: 1; max-width: 25rem; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .token { transition: none; }
+}
+
+#game { margin-top: 1rem; }
