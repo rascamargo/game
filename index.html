@@ -19,19 +19,30 @@
       <div>
         <p class="eyebrow">A Turma do Julinho em Júlio de Castilhos (RS)</p>
         <h1>Rota do Tempo</h1>
-        <p>Viaje do século XVII ao XXI. A cada erro, o carro perde 25% de integridade. Quantas paradas você consegue atravessar?</p>
+        <p>Role o dado, dirija o Peugeot pelo tabuleiro e responda a um novo sorteio de perguntas a cada viagem.</p>
         <button id="start" type="button" class="primary">Começar viagem</button>
       </div>
     </header>
 
     <noscript><p>Ative o JavaScript para jogar.</p></noscript>
     <section id="game" hidden aria-label="Partida">
-      <ol id="trail" class="trail" aria-label="Paradas da viagem"></ol>
-
       <div class="dashboard">
+        <section class="road" aria-label="Tabuleiro da Rota do Tempo">
+          <div class="board">
+            <ol id="trail" class="trail" aria-label="Casas do tabuleiro"></ol>
+            <div class="board-center">
+              <span id="die" class="die" aria-hidden="true">⚄</span>
+              <button id="roll" type="button" class="primary">Rolar dado</button>
+              <p id="road-status" role="status"></p>
+            </div>
+            <span id="token" class="token" aria-hidden="true"><img id="token-car" alt=""></span>
+          </div>
+          <p class="legend">Casas coloridas têm perguntas. Uma chegada na oficina recupera até 10 pontos de integridade.</p>
+        </section>
         <article class="question panel" id="question">
           <p id="stage" class="eyebrow"></p>
           <h2 id="prompt" tabindex="-1"></h2>
+          <p id="roll-instructions">Role o dado para avançar. O Peugeot sempre para nas casas históricas. Cada erro custa 25 pontos de integridade.</p>
           <div id="answers" class="answers"></div>
           <div id="feedback" class="feedback" hidden>
             <p id="explanation"></p>
