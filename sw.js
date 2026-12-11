@@ -1,6 +1,6 @@
 const home = new URL(self.registration.scope);
 const cachePrefix = `game:${home.pathname}:`;
-const cacheName = `${cachePrefix}v3`;
+const cacheName = `${cachePrefix}v4`;
 const shell = new URL('index.html', home).href;
 const assets = new Set([
   'styles.css',
@@ -12,8 +12,12 @@ const assets = new Set([
 ].map(path => new URL(path, home).href));
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll([shell, ...assets].map(url => new Request(url, { cache: 'reload' })))));
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    await cache.addAll([shell, ...assets].map(url => new Request(url, { cache: 'reload' })));
+    // A nova versão assume depois que todos os arquivos estão disponíveis.
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
