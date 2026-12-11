@@ -586,7 +586,7 @@ button.primary:active { box-shadow: none; }
   padding: clamp(.85rem, 3.3vw, 2.75rem);
   border: 3px solid var(--comic-ink);
   border-radius: 1.25rem;
-  background: radial-gradient(circle, #287b9b38 1.3px, transparent 1.5px) 0 0 / 11px 11px, #bbeafa;
+  background: radial-gradient(circle, #242424 1.3px, transparent 1.5px) 0 0 / 11px 11px, #000;
   box-shadow: 0 .38rem var(--comic-ink);
   color: var(--comic-ink);
 }
@@ -602,14 +602,14 @@ button.primary:active { box-shadow: none; }
 }
 .hq-cover h1 {
   margin: .55rem 0 0;
-  color: var(--comic-ink);
+  color: var(--comic-paper);
   font-family: ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
   font-size: clamp(3rem, 7.2vw, 7rem);
   font-weight: 950;
   letter-spacing: -.047em;
   line-height: .92;
 }
-.hq-cover h1 span { color: #176545; }
+.hq-cover h1 span { color: var(--comic-yellow); }
 .hq-art { grid-area: artwork; position: relative; min-width: 0; width: min(100%, 29rem); margin: 0 auto; }
 .hq-cover picture { display: block; width: 100%; max-width: none; }
 .hq-cover img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; border: 3px solid var(--comic-ink); border-radius: .8rem; background: var(--comic-paper); }
