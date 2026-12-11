@@ -1,10 +1,11 @@
 const home = new URL(self.registration.scope);
 const cachePrefix = `game:${home.pathname}:`;
-const cacheName = `${cachePrefix}v4`;
+const cacheName = `${cachePrefix}v5`;
 const shell = new URL('index.html', home).href;
 const assets = new Set([
   'styles.css',
   'game.js',
+  'online.js',
   'roteiro.js',
   'icons/turma.svg',
   'manifest.webmanifest',
