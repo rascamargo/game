@@ -8,8 +8,8 @@
   <title>Rota do Tempo · A Turma do Julinho em Júlio de Castilhos (RS)</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/game.svg">
-  <link rel="apple-touch-icon" sizes="180x180" href="../app/icons/apple-touch.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../julinho/icons/rota-do-tempo-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../julinho/icons/rota-do-tempo-180.png">
   <meta name="apple-mobile-web-app-title" content="Rota do Tempo">
   <script src="./roteiro.js" defer></script>
   <script src="./game.js" defer></script>
@@ -31,13 +31,21 @@
           <p class="eyebrow">A Turma do Julinho em Júlio de Castilhos</p>
           <h1>Rota do <br>Tempo</h1>
           <p>Role o dado. Viaje com o Julinho. Descubra histórias de Júlio de Castilhos!</p>
-          <div class="hero-actions">
-            <button id="start" type="button" class="primary">Jogar sozinho</button>
-            <button id="multiplayer" type="button">Jogar com amigos</button>
-            <button id="garage-hero" type="button">Pintar o Peugeot</button>
+          <div class="hero-actions hero-play">
+            <button id="start" type="button" class="primary"><span aria-hidden="true">🎲</span> Jogar sozinho</button>
+            <button id="multiplayer" type="button"><span aria-hidden="true">🤝</span> Jogar com amigos</button>
+            <button id="garage-hero" type="button"><span aria-hidden="true">🎨</span> Pintar o Peugeot</button>
           </div>
         </div>
       </header>
+      <details class="quick-guide">
+        <summary>Como jogar</summary>
+        <ol>
+          <li><strong>Role o dado.</strong> O Peugeot anda pelo tabuleiro.</li>
+          <li><strong>Responda.</strong> A Turma pode ler a pergunta e dar uma pista.</li>
+          <li><strong>Siga viagem.</strong> Descubra uma história em cada parada.</li>
+        </ol>
+      </details>
       <section class="catalogue" id="etapas" aria-labelledby="episodes-title">
         <div class="section-heading">
           <h2 id="episodes-title">Etapas da viagem</h2>
@@ -165,6 +173,10 @@
         </div>
         <ol id="players" class="players" aria-label="Placar dos jogadores" hidden></ol>
       </header>
+      <div class="trip-progress">
+        <label for="trip-progress">Perguntas respondidas <output id="trip-count"></output></label>
+        <progress id="trip-progress" value="0" max="10"></progress>
+      </div>
       <div class="dashboard">
         <section class="road" aria-label="Tabuleiro da Rota do Tempo">
           <div class="camera" role="group" aria-label="Câmera do tabuleiro">
