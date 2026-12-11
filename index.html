@@ -25,17 +25,19 @@
   </nav>
   <main class="shell">
     <div id="home">
-      <header class="hero" id="inicio">
-        <picture><img src="./icons/turma.svg" alt="A Turma do Julinho e seu Peugeot na praça" width="780" height="780"></picture>
+      <header class="hero hq-cover" id="inicio">
         <div class="hero-copy">
-          <p class="eyebrow">A Turma do Julinho em Júlio de Castilhos</p>
-          <h1>Rota do <br>Tempo</h1>
-          <p>Role o dado. Viaje com o Julinho. Descubra histórias de Júlio de Castilhos!</p>
-          <div class="hero-actions hero-play">
-            <button id="start" type="button" class="primary"><span aria-hidden="true">🎲</span> Jogar sozinho</button>
-            <button id="multiplayer" type="button"><span aria-hidden="true">🤝</span> Jogar com amigos</button>
-            <button id="garage-hero" type="button"><span aria-hidden="true">🎨</span> Pintar o Peugeot</button>
-          </div>
+          <p class="eyebrow">A Turma do Julinho</p>
+          <h1>Rota do <span>Tempo</span></h1>
+        </div>
+        <figure class="hq-art">
+          <picture><img src="./icons/turma.svg" alt="A Turma do Julinho e seu Peugeot na praça" width="780" height="780"></picture>
+          <figcaption class="hq-bubble"><strong>Julinho</strong> Bora rolar o dado e descobrir as histórias da nossa cidade?</figcaption>
+        </figure>
+        <div class="hero-actions hero-play">
+          <button id="start" type="button" class="primary"><span aria-hidden="true">🎲</span> Jogar sozinho</button>
+          <button id="multiplayer" type="button"><span aria-hidden="true">🤝</span> Jogar com amigos</button>
+          <button id="garage-hero" type="button"><span aria-hidden="true">🎨</span> Pintar o Peugeot</button>
         </div>
       </header>
       <details class="quick-guide">
@@ -48,8 +50,8 @@
       </details>
       <section class="catalogue" id="etapas" aria-labelledby="episodes-title">
         <div class="section-heading">
-          <h2 id="episodes-title">Etapas da viagem</h2>
-          <p>Cinco paradas. Duas perguntas em cada uma.</p>
+          <h2 id="episodes-title">As paradas da aventura</h2>
+          <p>Toque numa parada para descobrir o que vem pela frente.</p>
         </div>
         <div class="episodes" id="episodes"></div>
       </section>
