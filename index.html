@@ -104,20 +104,21 @@
               <div id="tokens" class="tokens" aria-hidden="true"></div>
               <div class="board-art" aria-hidden="true"></div>
             </div>
-          </div>
-          <div class="road-controls">
             <div class="board-center">
               <span id="die" class="die" aria-hidden="true">⚄</span>
-              <div>
-                <button id="roll" type="button" class="primary">Rolar dado</button>
-                <button id="pass" type="button" class="primary" hidden>Passar a vez</button>
-                <p id="road-status" role="status"></p>
-              </div>
+              <button id="roll" type="button" class="primary">Rolar dado</button>
+              <button id="pass" type="button" class="primary" hidden>Passar a vez</button>
             </div>
           </div>
-          <p class="legend">Casas coloridas têm perguntas. Uma chegada na oficina recupera até 10 pontos de integridade.</p>
+          <p id="road-status" class="road-status" role="status"></p>
+          <p class="legend">As paradas históricas têm perguntas. O losango marca cartas de expedição. A oficina recupera até 10 pontos de integridade.</p>
         </section>
         <article class="question panel" id="question">
+          <section id="expedition" class="expedition" role="status" aria-labelledby="expedition-title" hidden>
+            <p class="eyebrow">Carta de expedição</p>
+            <h3 id="expedition-title"></h3>
+            <p id="expedition-text"></p>
+          </section>
           <p id="stage" class="eyebrow"></p>
           <h2 id="prompt" tabindex="-1"></h2>
           <p id="roll-instructions">Role o dado para avançar. O Peugeot sempre para nas casas históricas. Cada erro custa 25 pontos de integridade.</p>
