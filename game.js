@@ -319,17 +319,26 @@ function render() {
   byId('prompt').textContent = finished ? 'Viagem concluída!' : (onRoad ? 'Próxima parada: ' + stage.titulo : question.texto);
   byId('roll-instructions').hidden = !onRoad;
   byId('score').textContent = `${state.correct} ${state.correct === 1 ? 'acerto' : 'acertos'} · ${state.answered}/${state.totalQuestions} respondidas`;
+  byId('trip-progress').max = state.totalQuestions;
+  byId('trip-progress').value = state.answered;
+  byId('trip-count').textContent = `${state.answered} de ${state.totalQuestions}`;
   byId('answers').replaceChildren(...(finished || onRoad ? [] : question.opcoes.map((option, index) => {
     const button = document.createElement('button');
+    const letter = document.createElement('span');
+    const label = document.createElement('span');
     button.type = 'button';
-    button.textContent = option;
+    letter.className = 'option-letter';
+    letter.setAttribute('aria-hidden', 'true');
+    letter.textContent = String.fromCharCode(65 + index);
+    label.textContent = option;
+    button.append(letter, label);
     button.disabled = reviewing || !canPlay();
     if (reviewing && index === question.correta) {
       button.classList.add('correct');
-      button.textContent += ' · Resposta correta';
+      label.textContent += ' · Resposta correta';
     } else if (reviewing && index === state.choice) {
       button.classList.add('incorrect');
-      button.textContent += ' · Sua resposta';
+      label.textContent += ' · Sua resposta';
     }
     button.addEventListener('click', () => action('answer', index));
     return button;
