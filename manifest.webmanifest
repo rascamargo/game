@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "Game",
+  "short_name": "Game",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#151614",
+  "theme_color": "#151614",
+  "icons": [
+    { "src": "./icons/game.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
