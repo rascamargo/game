@@ -1,6 +1,6 @@
 # Rota do Tempo
 
-Jogo educativo de História Local com a Turma do Julinho. A rota percorre cinco etapas do século XVII ao XXI. Cada erro reduz a integridade em 25 pontos. Ao chegar a zero, o jogador pode recomeçar a etapa com o carro revisado ou reiniciar a viagem.
+Jogo educativo de História Local com a Turma do Julinho. A rota percorre cinco etapas do século XVII ao XXI em um tabuleiro com 16 casas. O dado avança o Peugeot até a próxima parada histórica. Casas de oficina recuperam até 10 pontos de integridade. Cada erro reduz a integridade em 25 pontos. A cada partida, o jogo sorteia duas perguntas por etapa a partir de 35 disponíveis e embaralha as alternativas. Ao retomar uma etapa, as mesmas perguntas são mantidas. Ao chegar a zero, o jogador pode recomeçar a etapa com o carro revisado ou reiniciar a viagem.
 
 ## Executar
 
