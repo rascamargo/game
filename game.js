@@ -11,7 +11,22 @@ const cells = [
 ];
 const checkpoints = stages.map((_, index) => Math.round((index + 1) * (cells.length - 1) / stages.length));
 const roads = new Map([[2, 'Mirante'], [5, 'Oficina'], [8, 'Ponte'], [11, 'Oficina'], [14, 'Praça']]);
+const expeditionCards = new Map([
+  [2, [
+    { title: 'Olhar de viajante', prompt: 'Escolha um detalhe da paisagem para registrar no seu diário de viagem.', repair: 0 },
+    { title: 'Parada no mirante', prompt: 'A Turma aproveitou a pausa para fazer uma revisão rápida no Peugeot.', repair: 5 },
+  ]],
+  [8, [
+    { title: 'Duas margens', prompt: 'Imagine como uma ponte muda o trajeto de quem mora nas duas margens de um rio.', repair: 0 },
+    { title: 'Mãos à obra', prompt: 'Ao atravessar a ponte, a Turma encontra ajuda para acertar um detalhe do carro.', repair: 5 },
+  ]],
+  [14, [
+    { title: 'Memória na praça', prompt: 'Que lembrança da sua comunidade você colocaria em uma placa na praça?', repair: 0 },
+    { title: 'Ajuda na praça', prompt: 'Uma parada com a comunidade rende um pequeno reparo no carro da Turma.', repair: 10 },
+  ]],
+]);
 const dice = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+let lastDie;
 const stops = cells.map(([row, column], index) => {
   const checkpoint = checkpoints.indexOf(index);
   const stop = document.createElement('li');
@@ -19,8 +34,13 @@ const stops = cells.map(([row, column], index) => {
   stop.className = checkpoint !== -1 ? 'checkpoint' : 'track';
   if (checkpoint !== -1) stop.dataset.stage = String(checkpoint);
   if (roads.get(index) === 'Oficina' && checkpoint === -1) stop.classList.add('workshop');
+  if (expeditionCards.has(index)) {
+    stop.classList.add('expedition-stop');
+    stop.title = 'Carta de expedição';
+  }
+  if ((row === 1 || row === boardSize) && (column === 1 || column === boardSize)) stop.classList.add('corner-stop');
   const number = document.createElement('span');
-  number.textContent = index === 0 ? '→' : String(index);
+  number.textContent = index === 0 ? '→' : (expeditionCards.has(index) ? index + ' ◇' : String(index));
   const caption = document.createElement('strong');
   caption.textContent = checkpoint !== -1
     ? (checkpoint === stages.length - 1 ? 'Chegada' : stages[checkpoint].periodo)
@@ -89,7 +109,7 @@ function newPlayer(name, index) {
     roadMessage: 'O Peugeot está na partida.', integrity: 100, correct: 0, answered: 0,
     correctAtStageStart: 0, answeredAtStageStart: 0, phase: 'roll', choice: null,
     questions, totalQuestions: questions.reduce((sum, group) => sum + group.length, 0),
-    breakdowns: 0,
+    breakdowns: 0, rolls: 0, expedition: null,
   };
 }
 
@@ -251,12 +271,27 @@ function render() {
     else stop.removeAttribute('aria-current');
   }
   renderPlayers();
-  byId('die').textContent = state.die ? dice[state.die - 1] : '⚄';
+  const die = byId('die');
+  die.textContent = state.die ? dice[state.die - 1] : '⚄';
+  if (lastDie?.player === match.active && lastDie.rolls < state.rolls &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    die.animate?.(
+      [{ transform: 'rotate(-22deg) scale(.85)' }, { transform: 'rotate(12deg) scale(1.1)' }, { transform: 'none' }],
+      { duration: 270, easing: 'ease-out' },
+    );
+  }
+  lastDie = { player: match.active, rolls: state.rolls };
   byId('roll').hidden = phase === 'pass' || allFinished();
   byId('roll').disabled = phase !== 'roll' || !canPlay();
   byId('pass').hidden = phase !== 'pass';
   byId('pass').disabled = !canPlay();
   byId('road-status').textContent = state.roadMessage;
+  const expedition = state.expedition;
+  byId('expedition').hidden = !expedition;
+  if (expedition) {
+    byId('expedition-title').textContent = expedition.title;
+    byId('expedition-text').textContent = expedition.text;
+  }
 
   byId('stage').textContent = finished ? 'Linha de chegada' : `${stage.periodo} · ${stage.data}`;
   byId('prompt').textContent = finished ? 'Viagem concluída!' : (onRoad ? 'Próxima parada: ' + stage.titulo : question.texto);
@@ -330,6 +365,8 @@ function rollDie() {
   if (state.phase !== 'roll') return false;
   const checkpoint = checkpoints[state.stage];
   state.die = Math.floor(Math.random() * dice.length) + 1;
+  state.rolls = (state.rolls ?? 0) + 1;
+  state.expedition = null;
   state.position = Math.min(checkpoint, state.position + state.die);
   const arrived = state.position === checkpoint;
   const stop = arrived ? stages[state.stage].titulo : (roads.get(state.position) ?? 'Estrada');
@@ -343,6 +380,17 @@ function rollDie() {
       const repaired = Math.min(10, 100 - state.integrity);
       state.integrity += repaired;
       state.roadMessage += repaired ? ` Reparo de +${repaired} pontos.` : ' O carro já está inteiro.';
+    }
+    const deck = expeditionCards.get(state.position);
+    if (deck) {
+      const card = deck[Math.floor(Math.random() * deck.length)];
+      const recovered = Math.min(card.repair, 100 - state.integrity);
+      state.integrity += recovered;
+      let effect = '';
+      if (recovered) effect = ` +${recovered} pontos de integridade.`;
+      else if (card.repair) effect = ' O carro já está com 100% de integridade.';
+      state.expedition = { title: card.title, text: card.prompt + effect };
+      state.roadMessage += ' Carta de expedição.';
     }
     if (match.mode !== 'solo') state.phase = 'pass';
   }
@@ -385,6 +433,7 @@ function retryStage() {
 function pass() {
   if (state.phase !== 'pass') return false;
   state.phase = 'roll';
+  state.expedition = null;
   passTurn();
   return true;
 }
