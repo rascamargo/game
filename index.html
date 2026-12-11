@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#18382c">
+  <meta name="theme-color" content="#101411">
   <meta name="description" content="Um jogo de história local com a Turma do Julinho. Percorra Júlio de Castilhos do século XVII ao XXI.">
   <title>Rota do Tempo · A Turma do Julinho em Júlio de Castilhos (RS)</title>
   <link rel="stylesheet" href="./styles.css">
@@ -11,31 +11,109 @@
   <link rel="icon" href="./icons/game.svg">
   <script src="./roteiro.js" defer></script>
   <script src="./game.js" defer></script>
+  <script src="./online.js" defer></script>
 </head>
 <body>
+  <nav class="topbar" aria-label="Navegação principal">
+    <a href="#inicio" class="wordmark" id="home-link">ROTA<span>DO TEMPO</span></a>
+    <a href="#etapas" id="episodes-link">Etapas</a>
+    <button id="resume" type="button" hidden>Voltar à partida</button>
+  </nav>
   <main class="shell">
-    <header class="hero">
-      <picture><img src="./icons/turma.svg" alt="A Turma do Julinho e seu carro oficial na praça" width="780" height="780"></picture>
-      <div>
-        <p class="eyebrow">A Turma do Julinho em Júlio de Castilhos (RS)</p>
-        <h1>Rota do Tempo</h1>
-        <p>Role o dado, dirija o Peugeot pelo tabuleiro e responda a um novo sorteio de perguntas a cada viagem.</p>
-        <button id="start" type="button" class="primary">Começar viagem</button>
+    <div id="home">
+      <header class="hero" id="inicio">
+        <picture><img src="./icons/turma.svg" alt="A Turma do Julinho e seu Peugeot na praça" width="780" height="780"></picture>
+        <div class="hero-copy">
+          <p class="eyebrow">A Turma do Julinho em Júlio de Castilhos</p>
+          <h1>Rota do<br>Tempo</h1>
+          <p>Role o dado e atravesse cinco séculos de história com o Peugeot da turma.</p>
+          <div class="hero-actions">
+            <button id="start" type="button" class="primary">Jogar solo</button>
+            <button id="multiplayer" type="button">Multiplayer</button>
+          </div>
+        </div>
+      </header>
+      <section class="catalogue" id="etapas" aria-labelledby="episodes-title">
+        <div class="section-heading">
+          <h2 id="episodes-title">Etapas da viagem</h2>
+          <p>35 perguntas no banco · 10 por jogador</p>
+        </div>
+        <div class="episodes" id="episodes"></div>
+      </section>
+    </div>
+
+    <dialog class="lobby" id="lobby" aria-labelledby="lobby-title">
+      <div class="lobby-modes" role="group" aria-label="Modo multiplayer">
+        <button id="choose-local" type="button" aria-pressed="true">Neste aparelho</button>
+        <button id="choose-online" type="button" aria-pressed="false">Online</button>
       </div>
-    </header>
+      <h2 id="lobby-title">Multiplayer</h2>
+      <form id="player-form">
+        <label for="player-count">Jogadores neste aparelho</label>
+        <select id="player-count"><option>2</option><option>3</option><option>4</option></select>
+        <div id="player-fields" class="player-fields"></div>
+        <div class="hero-actions">
+          <button type="submit" class="primary">Começar partida</button>
+        </div>
+      </form>
+      <section id="online-panel" hidden aria-label="Sala online">
+        <div id="room-entry">
+          <label for="online-name">Seu nome no jogo</label>
+          <input id="online-name" maxlength="24" placeholder="Motorista" autocomplete="off">
+          <div class="hero-actions"><button id="host-room" type="button" class="primary">Criar sala</button></div>
+          <form id="join-form">
+            <label for="room-code">Código da sala</label>
+            <input id="room-code" maxlength="8" pattern="[a-zA-Z2-9]{8}" autocapitalize="characters" autocomplete="off" required>
+            <button type="submit">Entrar na sala</button>
+          </form>
+        </div>
+        <div id="room-waiting" hidden>
+          <label for="invitation">Convite da sala</label>
+          <input id="invitation" type="url" readonly>
+          <div class="hero-actions">
+            <button id="copy-invite" type="button">Copiar convite</button>
+            <button id="launch-room" type="button" class="primary" hidden>Começar partida</button>
+          </div>
+          <ol id="room-players" aria-label="Jogadores na sala"></ol>
+        </div>
+        <p id="room-status" role="status"></p>
+      </section>
+      <button id="close-lobby" class="close-lobby" type="button">Fechar</button>
+    </dialog>
 
     <noscript><p>Ative o JavaScript para jogar.</p></noscript>
     <section id="game" hidden aria-label="Partida">
+      <header class="match-header">
+        <div>
+          <p class="eyebrow" id="match-mode">Viagem solo</p>
+          <h1 id="turn-title" tabindex="-1">Rota do Tempo</h1>
+          <p id="turn-status" role="status"></p>
+        </div>
+        <ol id="players" class="players" aria-label="Placar dos jogadores" hidden></ol>
+      </header>
       <div class="dashboard">
         <section class="road" aria-label="Tabuleiro da Rota do Tempo">
-          <div class="board">
-            <ol id="trail" class="trail" aria-label="Casas do tabuleiro"></ol>
+          <div class="camera" role="group" aria-label="Câmera do tabuleiro">
+            <button id="view-toggle" type="button" aria-pressed="true">Vista 3D</button>
+            <button id="rotate-left" type="button" aria-label="Girar tabuleiro para a esquerda">↶</button>
+            <button id="rotate-right" type="button" aria-label="Girar tabuleiro para a direita">↷</button>
+          </div>
+          <div class="scene" id="scene">
+            <div class="board">
+              <ol id="trail" class="trail" aria-label="Casas do tabuleiro"></ol>
+              <div id="tokens" class="tokens" aria-hidden="true"></div>
+              <div class="board-art" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="road-controls">
             <div class="board-center">
               <span id="die" class="die" aria-hidden="true">⚄</span>
-              <button id="roll" type="button" class="primary">Rolar dado</button>
-              <p id="road-status" role="status"></p>
+              <div>
+                <button id="roll" type="button" class="primary">Rolar dado</button>
+                <button id="pass" type="button" class="primary" hidden>Passar a vez</button>
+                <p id="road-status" role="status"></p>
+              </div>
             </div>
-            <span id="token" class="token" aria-hidden="true"><img id="token-car" alt=""></span>
           </div>
           <p class="legend">Casas coloridas têm perguntas. Uma chegada na oficina recupera até 10 pontos de integridade.</p>
         </section>
@@ -86,11 +164,18 @@
         </aside>
       </div>
 
+      <section id="results" class="panel results" hidden aria-labelledby="results-title">
+        <h2 id="results-title">Classificação final</h2>
+        <ol id="ranking"></ol>
+      </section>
       <details class="panel archive">
         <summary>Imagens da parada</summary>
         <div id="media" class="media"></div>
       </details>
-      <footer><button id="restart" type="button">Reiniciar do início</button></footer>
+      <footer>
+        <button id="restart" type="button">Reiniciar do início</button>
+        <button id="leave-online" type="button" hidden>Sair da sala</button>
+      </footer>
     </section>
   </main>
 </body>
