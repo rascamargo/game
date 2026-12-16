@@ -1,0 +1,57 @@
+name: Publicar Rota do Tempo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: game-pages
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Godot e modelo Web
+        env:
+          GODOT_VERSION: '4.8'
+        run: |
+          set -euo pipefail
+          release="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          curl -fsSL --retry 3 "$release/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -o /tmp/godot.zip
+          curl -fsSL --retry 3 "$release/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -o /tmp/templates.tpz
+          unzip -oq /tmp/godot.zip -d /tmp
+          mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          unzip -oj /tmp/templates.tpz templates/web_nothreads_release.zip -d "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          echo "/tmp" >> "$GITHUB_PATH"
+      - name: Exportar o jogo
+        run: |
+          mkdir -p public/engine
+          cp index.html godot-web.js game.js online.js roteiro.js styles.css sw.js manifest.webmanifest public/
+          cp -r icons public/
+          Godot_v4.8-stable_linux.x86_64 --headless --path godot --export-release Web ../public/engine/rota.html
+          test -s public/engine/rota.wasm
+          test -s public/engine/rota.pck
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: export
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/deploy-pages@v4
+        id: deployment
