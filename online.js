@@ -1,5 +1,5 @@
 const online = (() => {
-  const prefix = 'rota-tempo-v1-';
+  const prefix = 'rota-tempo-v2-';
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const peerSource = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
   const integrity = 'sha512-XEKeWX+mI3Ov+tg2evDlVQFzVOIp4T8J3cNcCEPaEUGpxJV3eZaN8rHuvnFPvQpGJBHPmrozJDMpm2xcDvtmyQ==';
@@ -59,7 +59,7 @@ const online = (() => {
     byId('room-waiting').hidden = !room;
     const start = byId('launch-room');
     start.hidden = !room?.host;
-    start.disabled = names.length < 2;
+    start.disabled = !godotCall || names.length < 2;
     byId('invitation').value = room ? invitation(room.code) : '';
     byId('room-players').replaceChildren(...names.map(name => {
       const item = document.createElement('li');
@@ -254,7 +254,7 @@ const online = (() => {
     }
   });
   byId('launch-room').addEventListener('click', () => {
-    if (!room?.host || room.members.length < 1 || room.started) return;
+    if (!godotCall || !room?.host || room.members.length < 1 || room.started) return;
     room.started = true;
     for (const [index, member] of room.members.entries()) member.index = index + 1;
     begin([room.name, ...room.members.map(member => member.name)], 'online');
@@ -274,5 +274,7 @@ const online = (() => {
     showLobby();
   }
 
-  return { leave, publish, act, playerIndex: () => (room?.host ? 0 : room?.index) };
+  return { refreshEngine() {
+    byId('launch-room').disabled = !room?.host || room.members.length < 1;
+  }, leave, publish, act, playerIndex: () => (room?.host ? 0 : room?.index) };
 })();
