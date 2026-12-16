@@ -1,10 +1,16 @@
 const home = new URL(self.registration.scope);
 const cachePrefix = `game:${home.pathname}:`;
-const cacheName = `${cachePrefix}v11`;
+const cacheName = `${cachePrefix}v12-godot`;
 const shell = new URL('index.html', home).href;
 const assets = new Set([
   'styles.css',
   'game.js',
+  'godot-web.js',
+  'engine/rota.js',
+  'engine/rota.pck',
+  'engine/rota.wasm',
+  'engine/rota.audio.worklet.js',
+  'engine/rota.audio.position.worklet.js',
   'online.js',
   'roteiro.js',
   'icons/turma.svg',
