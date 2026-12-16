@@ -12,7 +12,17 @@ Jogo educativo de História Local com a Turma do Julinho. A rota percorre cinco 
 
 ## Executar
 
-Na raiz do repositório, rode `python -m http.server 8000` e abra [localhost:8000](http://localhost:8000/). O GitHub Pages publica a raiz da branch `main`.
+As partidas são processadas no Godot 4.8. A interface HTML mantém o tabuleiro, a garagem, a instalação e o transporte das salas online. Abra `godot/project.godot` no editor para editar as regras em `godot/rules.gd`.
+
+Com o Godot 4.8 e seus modelos de exportação instalados, execute na raiz:
+
+```sh
+mkdir -p engine
+godot --headless --path godot --export-release Web ../engine/rota.html
+python -m http.server 8000
+```
+
+Abra [localhost:8000](http://localhost:8000/). O preset Web usa o renderizador Compatibility e mantém as threads desativadas para funcionar no GitHub Pages.
 
 ## Editar o conteúdo e as imagens
 
@@ -21,3 +31,7 @@ Na raiz do repositório, rode `python -m http.server 8000` e abra [localhost:800
 - Para trocar o carro padrão, ajuste `roteiro.carro`. Durante a partida, o jogador também pode escolher uma imagem local de até 10 MB. Essa imagem fica na sessão do navegador.
 - Para personalizar os retratos, use `guias.julinho.retrato` e `guias.turma.retrato`.
 - Ao atualizar recursos estáticos, incremente a versão do cache em `sw.js`. Acrescente ao conjunto de recursos do service worker as novas imagens locais que devam funcionar offline.
+
+## Publicar no GitHub Pages
+
+A automação em `.github/workflows/pages.yml` exporta e publica a versão Web a cada alteração em `main`. Em **Settings → Pages → Build and deployment**, escolha **GitHub Actions** como fonte para ativar esse fluxo. O site mantém o endereço https://rascamargo.github.io/game/.

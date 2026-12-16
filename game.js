@@ -1,7 +1,5 @@
 const byId = id => document.getElementById(id);
 const { stages, falas, guias } = roteiro;
-const penalty = 25;
-const questionsPerStage = 2;
 const boardSize = 5;
 const cells = [
   ...Array.from({ length: boardSize }, (_, col) => [1, col + 1]),
@@ -50,7 +48,6 @@ const stops = cells.map(([row, column], index) => {
   byId('trail').append(stop);
   return stop;
 });
-const colors = ['#ffce53', '#77dcc9', '#ff967e', '#c0a8fd'];
 const episodeDescriptions = [
   'Conheça os povos indígenas e o território das primeiras missões.',
   'Explore as estâncias e as mudanças de domínio do território.',
@@ -99,40 +96,15 @@ const episodeCards = stages.map((stage, index) => {
 });
 byId('episodes').append(...episodeCards);
 
-// Sorteia sem alterar o banco. Cada alternativa leva consigo sua condição de acerto.
-function shuffle(items) {
-  const shuffled = [...items];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  return shuffled;
-}
-
-function drawQuestions() {
-  return stages.map(stage => shuffle(stage.questions).slice(0, questionsPerStage).map(question => {
-    const options = shuffle(question.opcoes.map((text, index) => ({ text, correct: index === question.correta })));
-    return {
-      ...question,
-      opcoes: options.map(option => option.text),
-      correta: options.findIndex(option => option.correct),
-    };
-  }));
-}
-
-function newPlayer(name, index) {
-  const questions = drawQuestions();
-  return {
-    name, color: colors[index], stage: 0, question: 0, position: 0, die: 0,
-    roadMessage: 'O Peugeot está na partida.', integrity: 100, correct: 0, answered: 0,
-    correctAtStageStart: 0, answeredAtStageStart: 0, phase: 'roll', choice: null,
-    questions, totalQuestions: questions.reduce((sum, group) => sum + group.length, 0),
-    breakdowns: 0, rolls: 0, expedition: null,
-  };
-}
+const route = {
+  checkpoints,
+  titles: stages.map(stage => stage.titulo),
+  roads: Object.fromEntries(roads),
+  expeditions: Object.fromEntries(expeditionCards),
+};
 
 function begin(names, mode) {
-  setMatch({ mode, active: 0, players: names.map(newPlayer) });
+  setMatch(runGodot({ command: 'begin', names, mode, stages }));
   focusTurn();
 }
 
@@ -169,15 +141,8 @@ function allFinished() {
 }
 
 function passTurn() {
-  for (let step = 1; step <= match.players.length; step++) {
-    const index = (match.active + step) % match.players.length;
-    const next = match.players[index];
-    if (next.phase !== 'finished' && next.phase !== 'left') {
-      match.active = index;
-      state = next;
-      return;
-    }
-  }
+  match = runGodot({ command: 'pass_turn', match_state: match });
+  state = match.players[match.active];
 }
 
 function renderPlayers() {
@@ -387,104 +352,13 @@ function render() {
   renderMedia(stage);
 }
 
-function answer(choice) {
-  const question = state.questions[state.stage][state.question];
-  if (state.phase !== 'question' || !Number.isInteger(choice) || choice < 0 || choice >= question.opcoes.length) return false;
-  const correct = choice === question.correta;
-  state.choice = choice;
-  state.answered += 1;
-  state.correct += Number(correct);
-  if (!correct) state.integrity = Math.max(0, state.integrity - penalty);
-  state.phase = state.integrity > 0 ? 'feedback' : 'broken';
-  if (state.phase === 'broken') state.breakdowns += 1;
-  return true;
-}
-
-function rollDie() {
-  if (state.phase !== 'roll') return false;
-  const checkpoint = checkpoints[state.stage];
-  state.die = Math.floor(Math.random() * dice.length) + 1;
-  state.rolls = (state.rolls ?? 0) + 1;
-  state.expedition = null;
-  state.position = Math.min(checkpoint, state.position + state.die);
-  const arrived = state.position === checkpoint;
-  const stop = arrived ? stages[state.stage].titulo : (roads.get(state.position) ?? 'Estrada');
-  state.roadMessage = `Dado: ${state.die}. Casa ${state.position}: ${stop}.`;
-
-  if (arrived) {
-    state.phase = 'question';
-    state.roadMessage += ' Responda para seguir.';
-  } else {
-    if (stop === 'Oficina') {
-      const repaired = Math.min(10, 100 - state.integrity);
-      state.integrity += repaired;
-      state.roadMessage += repaired ? ` Reparo de +${repaired} pontos.` : ' O carro já está inteiro.';
-    }
-    const deck = expeditionCards.get(state.position);
-    if (deck) {
-      const card = deck[Math.floor(Math.random() * deck.length)];
-      const recovered = Math.min(card.repair, 100 - state.integrity);
-      state.integrity += recovered;
-      let effect = '';
-      if (recovered) effect = ` +${recovered} pontos de integridade.`;
-      else if (card.repair) effect = ' O carro já está com 100% de integridade.';
-      state.expedition = { title: card.title, text: card.prompt + effect };
-      state.roadMessage += ' Carta de expedição.';
-    }
-    if (match.mode !== 'solo') state.phase = 'pass';
-  }
-  return true;
-}
-
-function nextQuestion() {
-  if (state.phase !== 'feedback') return false;
-  const questions = state.questions[state.stage];
-  state.phase = 'question';
-  state.choice = null;
-  if (state.question + 1 < questions.length) {
-    state.question += 1;
-  } else if (state.stage + 1 < stages.length) {
-    state.stage += 1;
-    state.question = 0;
-    state.correctAtStageStart = state.correct;
-    state.answeredAtStageStart = state.answered;
-    state.phase = match.mode === 'solo' ? 'roll' : 'pass';
-    state.roadMessage = 'Parada concluída.';
-  } else {
-    state.phase = 'finished';
-    state.roadMessage = 'Você chegou ao fim da rota!';
-    if (!allFinished()) passTurn();
-  }
-  return true;
-}
-
-function retryStage() {
-  if (state.phase !== 'broken') return false;
-  state.question = 0;
-  state.integrity = 100;
-  state.correct = state.correctAtStageStart;
-  state.answered = state.answeredAtStageStart;
-  state.phase = 'question';
-  state.choice = null;
-  return true;
-}
-
-function pass() {
-  if (state.phase !== 'pass') return false;
-  state.phase = 'roll';
-  state.expedition = null;
-  passTurn();
-  return true;
-}
-
 function applyAction(type, value, actor) {
   if (!match || actor !== match.active || allFinished()) return;
-  const actions = new Map([
-    ['roll', rollDie], ['pass', pass], ['next', nextQuestion],
-    ['retry', retryStage], ['answer', answer],
-  ]);
-  if (!actions.get(type)?.(value)) return;
-  render();
+  const updated = runGodot({
+    command: 'action', match_state: match, action: type, value: value ?? null, actor, route,
+  });
+  if (!updated.players) return;
+  setMatch(updated);
   if (match.mode === 'online') online.publish(match);
   focusTurn();
 }
