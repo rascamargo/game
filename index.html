@@ -12,10 +12,13 @@
   <link rel="apple-touch-icon" sizes="180x180" href="../julinho/icons/rota-do-tempo-180.png">
   <meta name="apple-mobile-web-app-title" content="Rota do Tempo">
   <script src="./roteiro.js" defer></script>
+  <script src="./engine/rota.js" defer></script>
+  <script src="./godot-web.js" defer></script>
   <script src="./game.js" defer></script>
   <script src="./online.js" defer></script>
 </head>
 <body>
+  <canvas id="godot-canvas" width="1" height="1" aria-hidden="true" style="position:fixed;left:-100px;top:-100px"></canvas>
   <nav class="topbar" aria-label="Navegação principal">
     <a href="#inicio" class="wordmark" id="home-link">ROTA <span>DO TEMPO</span></a>
     <a href="#etapas" id="episodes-link">Etapas</a>
@@ -35,10 +38,11 @@
           <figcaption class="hq-bubble"><strong>Julinho</strong> Bora rolar o dado e descobrir as histórias da nossa cidade?</figcaption>
         </figure>
         <div class="hero-actions hero-play">
-          <button id="start" type="button" class="primary"><span aria-hidden="true">🎲</span> Jogar sozinho</button>
-          <button id="multiplayer" type="button"><span aria-hidden="true">🤝</span> Jogar com amigos</button>
+          <button id="start" disabled type="button" class="primary"><span aria-hidden="true">🎲</span> Jogar sozinho</button>
+          <button id="multiplayer" disabled type="button"><span aria-hidden="true">🤝</span> Jogar com amigos</button>
           <button id="garage-hero" type="button"><span aria-hidden="true">🎨</span> Pintar o Peugeot</button>
         </div>
+        <p id="engine-status" role="status">Carregando Godot…</p>
       </header>
       <details class="quick-guide">
         <summary>Como jogar</summary>
@@ -137,7 +141,7 @@
         <select id="player-count"><option>2</option><option>3</option><option>4</option></select>
         <div id="player-fields" class="player-fields"></div>
         <div class="hero-actions">
-          <button type="submit" class="primary">Começar partida</button>
+          <button type="submit" class="primary" disabled>Começar partida</button>
         </div>
       </form>
       <section id="online-panel" hidden aria-label="Sala online">
@@ -156,7 +160,7 @@
           <input id="invitation" type="url" readonly>
           <div class="hero-actions">
             <button id="copy-invite" type="button">Copiar convite</button>
-            <button id="launch-room" type="button" class="primary" hidden>Começar partida</button>
+            <button id="launch-room" disabled type="button" class="primary" hidden>Começar partida</button>
           </div>
           <ol id="room-players" aria-label="Jogadores na sala"></ol>
         </div>
